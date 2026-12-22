@@ -1,20 +1,113 @@
-import { useState } from 'react';
-import { projects, formations } from './constants';
+import { useEffect, useState } from 'react';
+import { projects } from './constants';
+import { copy, products, deliveryProjects, experience, skillGroups, education, certifications } from './profile';
+import { LanguageContext } from './locale';
 import Contact from './components/Contact';
 import './portfolio.css';
 
-const products = [
- {name:'SalonBook',type:'BEAUTY & BOOKINGS',image:'salonbook',url:'https://salonbookmorocco.beauty',description:'Discover beauty professionals in Morocco and book your next appointment. A dedicated workspace for salons and their clients.',tags:['Salon discovery','Appointments','Professional workspace'],accent:'#efc1ad'},
- {name:'Devisio',type:'BUSINESS & PRODUCTIVITY',image:'devisio',url:'https://devisio.space',description:'Create quotes and invoices, organize client information and simplify everyday business paperwork in one workspace.',tags:['Quotes & invoices','Client management','Business tools'],accent:'#adcaf9'},
- {name:'PadelMatch Maroc',type:'SPORT & COMMUNITY',image:'padelmatch',url:'https://padelmatchmaroc.online',description:'Find padel partners, discover clubs and request court bookings across Morocco. More time playing, more people to play with.',tags:['Player community','Court bookings','Club dashboard'],accent:'#d1f49b'},
-];
-export default function App(){
- const [open,setOpen]=useState(false);
- return <div className="portfolio"><a className="skip" href="#main">Skip to content</a>
- <header className="header wrap"><a className="brand" href="#" aria-label="Youssef Titazaim home">yt<span>.</span><small>YOUSSEF<br/>TITAZAIM</small></a><button className="menu" aria-expanded={open} aria-controls="navigation" onClick={()=>setOpen(!open)}>Menu {open?'×':'☰'}</button><nav id="navigation" className={open?'open':''} aria-label="Main navigation">{[['projects','Projects'],['about','About'],['education','Education'],['contact','Let’s talk ↗']].map(([id,label])=><a key={id} href={'#'+id} onClick={()=>setOpen(false)}>{label}</a>)}</nav></header>
- <main id="main"><section className="hero wrap"><div><p className="eyebrow">● FULL-STACK DEVELOPER</p><h1>Ideas into code.<br/>Code into<br/><em>real products.</em></h1><p className="intro">I’m Youssef Titazaim. I build thoughtful web experiences, from the first interface to the systems behind it.</p><div className="actions"><a className="primary" href="#projects">Explore my projects ↘</a><a href="https://github.com/Zaim211" target="_blank" rel="noreferrer">GitHub ↗</a></div><p className="hero-note">DESIGN. DEVELOP. DELIVER. <span>React · JavaScript · Node.js</span></p></div><div className="hero-art"><p className="art-label">FROM MY WORKSPACE <span>● Live products</span></p>{products.map((p,i)=><a className={'preview preview-'+i} key={p.name} href={p.url} target="_blank" rel="noreferrer" style={{'--accent':p.accent}}><div className="browser-bar"><span>● ● ●</span>{new URL(p.url).hostname}<span>↗</span></div><img src={'/projects/'+p.image+'.webp'} alt={p.name+' website preview'} width="1080" height="750"/><div className="preview-caption"><strong>{p.name}</strong><small>{p.type}</small></div></a>)}</div></section>
- <section id="projects" className="wrap section"><div className="heading"><div><p className="eyebrow">01 / PERSONAL PROJECTS</p><h2>Built with purpose.<br/><span>Live in the real world.</span></h2></div><p>A selection of products I’ve created, each solving a different everyday problem.</p></div><div className="project-grid">{products.map((p,i)=><article className="project" key={p.name} style={{'--accent':p.accent}}><a className="project-image" href={p.url} target="_blank" rel="noreferrer" aria-label={'Visit '+p.name+' (opens in new tab)'}><img src={'/projects/'+p.image+'.webp'} alt={p.name+' home page'} width="1080" height="750" loading="lazy"/><span>↗</span></a><div className="project-body"><p className="category">0{i+1} / {p.type}</p><h3><a href={p.url} target="_blank" rel="noreferrer">{p.name}</a></h3><p>{p.description}</p><ul className="tags">{p.tags.map(t=><li key={t}>{t}</li>)}</ul><a className="project-link" href={p.url} target="_blank" rel="noreferrer">Visit live project <span>↗</span></a></div></article>)}</div><details className="experiments"><summary>More from the workshop <span>Earlier projects & experiments +</span></summary><div className="experiment-grid">{projects.map(p=><article key={p.name}><h3>{p.name}</h3><p>{p.description}</p><a href={p.source_code_link} target="_blank" rel="noreferrer">View source ↗</a></article>)}</div></details></section>
- <section id="about" className="wrap section about"><div><p className="eyebrow">02 / THE DEVELOPER</p><h2>Curious by nature.<br/><span>Practical by design.</span></h2></div><div><p>I’m a software developer working with JavaScript, TypeScript, React and Node.js. I enjoy connecting a clear, useful interface with the logic that makes it work.</p><p>From booking platforms to business tools and sports communities, my personal projects are where I turn ideas into working applications.</p><div className="skills">{['React','JavaScript','TypeScript','Node.js','Express','PostgreSQL','MongoDB','Tailwind CSS','Git'].map(s=><span key={s}>{s}</span>)}</div></div></section>
- <section id="education" className="wrap section"><p className="eyebrow">03 / FOUNDATIONS</p><div className="heading"><h2>Always learning.<br/><span>Always building.</span></h2><p>My education and development journey.</p></div><div className="education">{formations.map(f=><article key={f.title+f.date}><span>{f.date}</span><div><h3>{f.title}</h3><p>{f.company_name}</p></div><span aria-hidden="true">↗</span></article>)}</div></section>
- <div className="contact-wrap"><Contact/></div></main><footer className="wrap footer"><a className="brand" href="#" aria-label="Back to top">yt<span>.</span></a><p>© {new Date().getFullYear()} Youssef Titazaim</p><a href="mailto:yousseftitazaim@gmail.com">Let’s connect ↗</a><a href="#main">Back to top ↑</a></footer></div>
+export default function App() {
+  const [open, setOpen] = useState(false);
+  const [language, setLanguage] = useState(() => {
+    try { return localStorage.getItem('portfolio-language') === 'en' ? 'en' : 'fr'; }
+    catch { return 'fr'; }
+  });
+  const t = copy[language];
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.title = language === 'fr' ? 'Youssef Titazaim — Développeur Full Stack & Mobile' : 'Youssef Titazaim — Full-Stack & Mobile Developer';
+    try { localStorage.setItem('portfolio-language', language); } catch { /* Storage can be disabled. */ }
+  }, [language]);
+
+  useEffect(() => {
+    const closeMenu = event => { if (event.key === 'Escape') setOpen(false); };
+    window.addEventListener('keydown', closeMenu);
+    return () => window.removeEventListener('keydown', closeMenu);
+  }, []);
+
+  return (
+    <LanguageContext.Provider value={language}>
+      <div className="portfolio" id="top">
+        <a className="skip" href="#main">{t.skip}</a>
+        <header className="header wrap">
+          <a className="brand" href="#top" aria-label={t.home}>
+            <img src="/favicon-yt.svg" width="44" height="44" alt="YT" />
+            <small>YOUSSEF<br />TITAZAIM</small>
+          </a>
+          <button className="menu" aria-expanded={open} aria-controls="navigation" onClick={() => setOpen(!open)}>{open ? t.close : t.menu} {open ? '×' : '☰'}</button>
+          <nav id="navigation" className={open ? 'open' : ''} aria-label={language === 'fr' ? 'Navigation principale' : 'Main navigation'}>
+            {t.nav.map(([id, label]) => <a key={id} href={'#' + id} onClick={() => setOpen(false)}>{label}</a>)}
+          </nav>
+          <div className="language-switch" role="group" aria-label="Langue / Language">
+            {['fr', 'en'].map(locale => <button key={locale} lang={locale} aria-pressed={language === locale} onClick={() => setLanguage(locale)}>{locale.toUpperCase()}</button>)}
+          </div>
+        </header>
+
+        <main id="main">
+          <section className="hero wrap">
+            <div>
+              <p className="eyebrow">● {t.role}</p>
+              <h1>{t.title}<br />{t.titleMiddle}<br /><em>{t.titleEnd}</em></h1>
+              <p className="intro">{t.intro}</p>
+              <div className="actions"><a className="primary" href="#projects">{t.view}</a><a href="#contact">{t.contact}</a></div>
+              <p className="hero-note">{t.years}<span>React · React Native · Node.js</span></p>
+            </div>
+            <div className="portrait-panel">
+              <p className="portrait-location"><span aria-hidden="true">↗</span> Marrakech, {language === 'fr' ? 'Maroc' : 'Morocco'}</p>
+              <div className="portrait-orbit" aria-hidden="true" />
+              <img className="portrait" src="/youssef.png" width="471" height="529" alt="Youssef Titazaim" fetchPriority="high" />
+              <div className="portrait-caption"><p><span className="availability-dot" />{t.availability}</p><span>{t.location}</span></div>
+            </div>
+          </section>
+
+          <section id="about" className="wrap section about">
+            <div><p className="eyebrow">{t.aboutLabel}</p><h2>{t.aboutTitle}<br /><span>{t.aboutSubtitle}</span></h2></div>
+            <div><p>{t.about}</p><p>{t.approach}</p><div className="about-facts"><span>{t.years}</span><span>{t.availability}</span></div></div>
+          </section>
+
+          <section id="projects" className="wrap section">
+            <div className="heading"><div><p className="eyebrow">{t.personalLabel}</p><h2>{t.personalTitle}<br /><span>{t.personalSubtitle}</span></h2></div><p>{t.personalIntro}</p></div>
+            <div className="project-grid">
+              {products.map((project, i) => {
+                const info = project[language];
+                return <article className="project" key={project.name} style={{ '--accent': project.accent }}>
+                  <a className="project-image" href={project.url} target="_blank" rel="noreferrer" aria-label={`${project.name} (${t.newTab})`}>
+                    <img src={'/projects/' + project.image + '.webp'} alt={project.name} width="1080" height="750" loading="lazy" /><span aria-hidden="true">↗</span>
+                  </a>
+                  <div className="project-body"><p className="category">0{i + 1} / {info.category}</p><h3><a href={project.url} target="_blank" rel="noreferrer">{project.name}</a></h3><p>{info.description}</p><ul className="tags">{info.tags.map(tag => <li key={tag}>{tag}</li>)}</ul><a className="project-link" href={project.url} target="_blank" rel="noreferrer">{t.visit}<span aria-hidden="true">↗</span></a></div>
+                </article>;
+              })}
+            </div>
+
+            <div className="client-projects"><div className="heading"><div><p className="eyebrow">{t.clientsLabel}</p><h2>{t.clientsTitle}</h2></div><p>{t.clientsIntro}</p></div>
+              <div className="delivery-grid">{deliveryProjects.map((project, index) => {
+                const info = project[language];
+                return <article className="delivery-card" key={project.en.title}><div className="delivery-meta"><span>0{index + 1}</span><span>{info.duration}</span></div><h3>{info.title}</h3><p>{info.description}</p><ul className="tags">{project.stack.map(skill => <li key={skill}>{skill}</li>)}</ul></article>;
+              })}</div>
+            </div>
+            <details className="experiments"><summary>{t.experiments}<span>{t.experimentNote}</span></summary><div className="experiment-grid">{projects.map(project => <article key={project.name}><h3>{project.name}</h3><ul className="tags">{project.tags.map((tag, i) => <li key={i}>{tag.name}</li>)}</ul><a href={project.source_code_link} target="_blank" rel="noreferrer">{t.source}</a></article>)}</div></details>
+          </section>
+
+          <section id="experience" className="wrap section"><div className="heading"><div><p className="eyebrow">{t.experienceLabel}</p><h2>{t.experienceTitle}<br /><span>{t.experienceSubtitle}</span></h2></div></div>
+            <div className="experience-list">{experience.map(item => {
+              const info = item[language];
+              return <article key={item.en.title}><p className="experience-date">{info.date}</p><div><h3>{info.title}</h3><p className="experience-company">{info.company}</p><p>{info.description}</p></div></article>;
+            })}</div>
+          </section>
+
+          <section id="skills" className="wrap section"><div className="heading"><div><p className="eyebrow">{t.skillsLabel}</p><h2>{t.skillsTitle}<br /><span>{t.skillsSubtitle}</span></h2></div></div><div className="skill-groups">{skillGroups.map(group => <article key={group.en}><h3>{group[language]}</h3><ul className="skills">{group.items.map(skill => <li key={skill}>{skill}</li>)}</ul></article>)}</div></section>
+
+          <section id="education" className="wrap section"><p className="eyebrow">{t.educationLabel}</p><div className="heading"><h2>{t.educationTitle}<br /><span>{t.educationSubtitle}</span></h2></div><div className="education">{education.map(item => {
+            const info = item[language];
+            return <article key={item.date}><span>{item.date}</span><div><h3>{info.title}</h3><p>{info.school}</p>{info.description && <p className="education-description">{info.description}</p>}</div><span aria-hidden="true">↗</span></article>;
+          })}</div>
+            <div className="certifications"><h2>{t.certTitle}</h2><div className="certificate-grid">{certifications.map(cert => <article key={cert.title}><p>{cert.issuer}</p><h3>{cert.title}</h3>{cert.url && <a href={cert.url} target="_blank" rel="noreferrer">{t.certificate}</a>}</article>)}</div></div>
+            <div className="languages-section"><h2>{t.languageTitle}</h2><div className="language-grid">{t.languages.map(([name, level]) => <article key={name}><h3>{name}</h3><p>{level}</p></article>)}</div></div>
+          </section>
+          <div className="contact-wrap"><Contact /></div>
+        </main>
+        <footer className="wrap footer"><a className="brand" href="#top" aria-label={t.top}><img src="/favicon-yt.svg" width="44" height="44" alt="YT" /></a><p>© {new Date().getFullYear()} Youssef Titazaim · {t.footerLocation}</p><a href="mailto:yousseftitazaim@gmail.com">yousseftitazaim@gmail.com</a><a href="#top">{t.top}</a></footer>
+      </div>
+    </LanguageContext.Provider>
+  );
 }

@@ -1,131 +1,50 @@
-import { useState, useRef} from 'react'
-import { motion } from 'framer-motion'
+import { useContext, useState } from 'react';
+import emailjs from '@emailjs/browser';
+import { LanguageContext } from '../locale';
 
-import { styles } from '../styles'
+const translations = {
+  fr: { eyebrow: '06 / CONTACT', title: 'Construisons quelque chose', accent: 'ensemble.', intro: 'Un produit à livrer ou une équipe qui cherche un développeur full stack ? Contactez-moi.', call: 'Appeler', name: 'Votre nom', email: 'Votre adresse e-mail', message: 'Votre projet', placeholder: 'Parlez-moi de votre idée…', send: 'Envoyer le message ↗', sending: 'Envoi en cours…', success: 'Merci pour votre message. Je vous répondrai dès que possible.', error: 'L’envoi a échoué. Contactez-moi directement à yousseftitazaim@gmail.com.' },
+  en: { eyebrow: '06 / CONTACT', title: 'Let’s build something', accent: 'together.', intro: 'Have a product to deliver or a team looking for a full-stack developer? Get in touch.', call: 'Call', name: 'Your name', email: 'Your email address', message: 'Your project', placeholder: 'Tell me a little about your idea…', send: 'Send message ↗', sending: 'Sending…', success: 'Thank you for your message. I’ll get back to you as soon as possible.', error: 'Your message could not be sent. Please email me directly at yousseftitazaim@gmail.com.' },
+};
 
-import emailjs from '@emailjs/browser'
-import { slideIn } from '../utils/motion'
+export default function Contact() {
+  const language = useContext(LanguageContext);
+  const t = translations[language];
+  const [sending, setSending] = useState(false);
+  const [status, setStatus] = useState('');
 
-const Contact = () => {
-  const formRef = useRef()
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    message: "",
-  })
-  const [loading, setLoading] = useState(false)
-
-  const handleChange = (e) => {
-    const {name, value} = e.target;
-
-    setForm({...form, [name]: value})
-  }
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setLoading(true);
-
-    emailjs.send(
-      'service_bl9o2eg', 
-      'template_eiwzx14',
-      {
-        from_name: form.name,
-        to_name: "Youssef",
-        from_email: form.email,
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (sending) return;
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    setSending(true);
+    setStatus('');
+    try {
+      await emailjs.send('service_bl9o2eg', 'template_eiwzx14', {
+        from_name: data.get('name'),
+        from_email: data.get('email'),
+        message: data.get('message'),
+        to_name: 'Youssef',
         to_email: 'yousseftitazaim@gmail.com',
-        message: form.message,
-      },
-      'KFUg11Ws6BWDrDPNZ'
-    )
-    .then(() => {
-      setLoading(false);
-      alert("Thank you, I'll get back to you as soon as possible.")
-
-      setForm({
-        name: "",
-        email: "",
-        message: "",
-      })
-    }, (error) => {
-      setLoading(false)
-      console.log(error)
-
-      alert('Something went wrong!')
-    })
+      }, 'KFUg11Ws6BWDrDPNZ');
+      form.reset();
+      setStatus('success');
+    } catch {
+      setStatus('error');
+    } finally {
+      setSending(false);
+    }
   }
 
-  return (
-    <section id="contact" className="contact-section"><div className="contact-intro"><p className="eyebrow">04 / LET’S CONNECT</p><h2>Have something<br/><em>in mind?</em></h2><p>Let’s talk about your idea and how we can bring it to life.</p><a href="mailto:yousseftitazaim@gmail.com">yousseftitazaim@gmail.com ↗</a><a href="https://github.com/Zaim211" target="_blank" rel="noreferrer">Find me on GitHub ↗</a></div>
-      <motion.div 
-        variants={slideIn("left", "tween", 0.2, 1)}
-        className="flex-[0.75] bg-black-100 p-8 rounded-2xl"
-      >
-        <p className={styles.sectionSubText}>Get in touch</p>
-        <h3 className={styles.sectionHeadText}>Contact.</h3>
-
-        <form
-          ref={formRef}
-          onSubmit={handleSubmit}
-          className="mt-12 flex flex-col gap-8"
-        >
-          <label  className="flex flex-col">
-            <span className="text-white font-medium mb-4">
-              Your Name
-            </span>
-            <input 
-              type="text" required autoComplete="name" maxLength={100}
-              name="name"
-              value={form.name}
-              onChange={handleChange}
-              placeholder="What's your name?"
-              className="bg-tertiary py-4 px-6 placeholder:text-secondary
-              text-white rounded-lg outline-none border-none font-medium"
-            />
-          </label>
-
-          <label  className="flex flex-col">
-            <span className="text-white font-medium mb-4">
-              Your Email
-            </span>
-            <input 
-              type="email" required autoComplete="email" maxLength={254}
-              name="email"
-              value={form.email}
-              onChange={handleChange}
-              placeholder="What's your Email?"
-              className="bg-tertiary py-4 px-6 placeholder:text-secondary
-              text-white rounded-lg outline-none border-none font-medium"
-            />
-          </label>
-
-          <label  className="flex flex-col">
-            <span className="text-white font-medium mb-4">
-              Your Message
-            </span>
-            <textarea 
-              rows={7} required minLength={10} maxLength={5000}
-              name="message"
-              value={form.message}
-              onChange={handleChange}
-              placeholder="What do you want to say?"
-              className="bg-tertiary py-4 px-6 placeholder:text-secondary
-              text-white rounded-lg outline-none border-none font-medium"
-            />
-          </label>
-
-          <button
-            type='submit' disabled={loading}
-            className="bg-tertiary py-3 px-8 outline-none w-fit
-            text-white font-bold shadow-md shadow-primary rounded-xl"
-          >
-            {loading ? 'Sending...' : 'Send'}
-          </button>
-        </form>
-      </motion.div>
-
-
-    </section>
-  )
+  return <section id="contact" className="contact-section">
+    <div className="contact-intro"><p className="eyebrow">{t.eyebrow}</p><h2>{t.title}<br /><em>{t.accent}</em></h2><p>{t.intro}</p><a href="mailto:yousseftitazaim@gmail.com">yousseftitazaim@gmail.com ↗</a><div className="contact-socials"><a href="https://linkedin.com/in/youssef-titazaim" target="_blank" rel="noreferrer">LinkedIn ↗</a><a href="https://github.com/Zaim211" target="_blank" rel="noreferrer">GitHub ↗</a></div><a href="tel:+212673967062">{t.call} +212 673 967 062</a></div>
+    <div className="contact-form-panel"><form onSubmit={handleSubmit} aria-busy={sending}>
+      <label htmlFor="contact-name">{t.name}<input id="contact-name" name="name" autoComplete="name" required maxLength={100} placeholder={t.name} /></label>
+      <label htmlFor="contact-email">{t.email}<input id="contact-email" name="email" type="email" autoComplete="email" required maxLength={254} placeholder="vous@exemple.com" /></label>
+      <label htmlFor="contact-message">{t.message}<textarea id="contact-message" name="message" required minLength={10} maxLength={5000} rows={5} placeholder={t.placeholder} /></label>
+      <button disabled={sending} type="submit">{sending ? t.sending : t.send}</button>
+      <p className="form-status" role="status">{status && t[status]}</p>
+    </form></div>
+  </section>;
 }
-
-export default Contact
