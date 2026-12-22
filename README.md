@@ -1,8 +1,17 @@
-# React + Vite
+# Youssef Titazaim — Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Responsive React / Vite portfolio featuring three live personal projects:
 
-Currently, two official plugins are available:
+- [SalonBook](https://salonbookmorocco.beauty) — beauty professionals and appointments.
+- [Devisio](https://devisio.space) — quotes, invoices and business tools.
+- [PadelMatch Maroc](https://padelmatchmaroc.online) — players, clubs and court bookings.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+The homepage includes optimized screenshots of the public sites, earlier projects, education and the existing EmailJS contact integration. Original legacy components are retained.
+
+## Development
+
+`npm ci`, then `npm run dev`. Build with `npm run build` and inspect with `npm run preview`.
+
+`npm run lint` includes legacy components with existing lint issues. Check the current homepage with `npx eslint src/App.jsx src/components/Contact.jsx --max-warnings 0`.
+
+Vercel project: `my-portfolio-titazaim-youssef`. Build output: `dist`. Keep `.env*` and `.vercel` out of version control. No new paid services are introduced.

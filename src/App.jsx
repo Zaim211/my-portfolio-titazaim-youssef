@@ -1,29 +1,20 @@
-import { BrowserRouter } from 'react-router-dom'
+import { useState } from 'react';
+import { projects, formations } from './constants';
+import Contact from './components/Contact';
+import './portfolio.css';
 
-import { About, Contact, Experience, Hero, Navbar, Tech, Works, StarsCanvas } from './components'
-
-
-const App = () => {
-  return (
-    <BrowserRouter>
-      <div className="relative z-0 min-w-16xl   bg-primary">
-        <div className="bg-hero-pattern bg-cover bg-no-repeat bg-center">
-          <Navbar />
-          <Hero />
-        </div>
-
-          <About />
-          <Experience />
-          <Tech />
-          <Works />
-
-        <div className="relative z-0 max-w-12xl ">
-          <Contact />
-          <StarsCanvas />
-        </div>
-      </div>
-    </BrowserRouter>
-  )
+const products = [
+ {name:'SalonBook',type:'BEAUTY & BOOKINGS',image:'salonbook',url:'https://salonbookmorocco.beauty',description:'Discover beauty professionals in Morocco and book your next appointment. A dedicated workspace for salons and their clients.',tags:['Salon discovery','Appointments','Professional workspace'],accent:'#efc1ad'},
+ {name:'Devisio',type:'BUSINESS & PRODUCTIVITY',image:'devisio',url:'https://devisio.space',description:'Create quotes and invoices, organize client information and simplify everyday business paperwork in one workspace.',tags:['Quotes & invoices','Client management','Business tools'],accent:'#adcaf9'},
+ {name:'PadelMatch Maroc',type:'SPORT & COMMUNITY',image:'padelmatch',url:'https://padelmatchmaroc.online',description:'Find padel partners, discover clubs and request court bookings across Morocco. More time playing, more people to play with.',tags:['Player community','Court bookings','Club dashboard'],accent:'#d1f49b'},
+];
+export default function App(){
+ const [open,setOpen]=useState(false);
+ return <div className="portfolio"><a className="skip" href="#main">Skip to content</a>
+ <header className="header wrap"><a className="brand" href="#" aria-label="Youssef Titazaim home">yt<span>.</span><small>YOUSSEF<br/>TITAZAIM</small></a><button className="menu" aria-expanded={open} aria-controls="navigation" onClick={()=>setOpen(!open)}>Menu {open?'×':'☰'}</button><nav id="navigation" className={open?'open':''} aria-label="Main navigation">{[['projects','Projects'],['about','About'],['education','Education'],['contact','Let’s talk ↗']].map(([id,label])=><a key={id} href={'#'+id} onClick={()=>setOpen(false)}>{label}</a>)}</nav></header>
+ <main id="main"><section className="hero wrap"><div><p className="eyebrow">● FULL-STACK DEVELOPER</p><h1>Ideas into code.<br/>Code into<br/><em>real products.</em></h1><p className="intro">I’m Youssef Titazaim. I build thoughtful web experiences, from the first interface to the systems behind it.</p><div className="actions"><a className="primary" href="#projects">Explore my projects ↘</a><a href="https://github.com/Zaim211" target="_blank" rel="noreferrer">GitHub ↗</a></div><p className="hero-note">DESIGN. DEVELOP. DELIVER. <span>React · JavaScript · Node.js</span></p></div><div className="hero-art"><p className="art-label">FROM MY WORKSPACE <span>● Live products</span></p>{products.map((p,i)=><a className={'preview preview-'+i} key={p.name} href={p.url} target="_blank" rel="noreferrer" style={{'--accent':p.accent}}><div className="browser-bar"><span>● ● ●</span>{new URL(p.url).hostname}<span>↗</span></div><img src={'/projects/'+p.image+'.webp'} alt={p.name+' website preview'} width="1080" height="750"/><div className="preview-caption"><strong>{p.name}</strong><small>{p.type}</small></div></a>)}</div></section>
+ <section id="projects" className="wrap section"><div className="heading"><div><p className="eyebrow">01 / PERSONAL PROJECTS</p><h2>Built with purpose.<br/><span>Live in the real world.</span></h2></div><p>A selection of products I’ve created, each solving a different everyday problem.</p></div><div className="project-grid">{products.map((p,i)=><article className="project" key={p.name} style={{'--accent':p.accent}}><a className="project-image" href={p.url} target="_blank" rel="noreferrer" aria-label={'Visit '+p.name+' (opens in new tab)'}><img src={'/projects/'+p.image+'.webp'} alt={p.name+' home page'} width="1080" height="750" loading="lazy"/><span>↗</span></a><div className="project-body"><p className="category">0{i+1} / {p.type}</p><h3><a href={p.url} target="_blank" rel="noreferrer">{p.name}</a></h3><p>{p.description}</p><ul className="tags">{p.tags.map(t=><li key={t}>{t}</li>)}</ul><a className="project-link" href={p.url} target="_blank" rel="noreferrer">Visit live project <span>↗</span></a></div></article>)}</div><details className="experiments"><summary>More from the workshop <span>Earlier projects & experiments +</span></summary><div className="experiment-grid">{projects.map(p=><article key={p.name}><h3>{p.name}</h3><p>{p.description}</p><a href={p.source_code_link} target="_blank" rel="noreferrer">View source ↗</a></article>)}</div></details></section>
+ <section id="about" className="wrap section about"><div><p className="eyebrow">02 / THE DEVELOPER</p><h2>Curious by nature.<br/><span>Practical by design.</span></h2></div><div><p>I’m a software developer working with JavaScript, TypeScript, React and Node.js. I enjoy connecting a clear, useful interface with the logic that makes it work.</p><p>From booking platforms to business tools and sports communities, my personal projects are where I turn ideas into working applications.</p><div className="skills">{['React','JavaScript','TypeScript','Node.js','Express','PostgreSQL','MongoDB','Tailwind CSS','Git'].map(s=><span key={s}>{s}</span>)}</div></div></section>
+ <section id="education" className="wrap section"><p className="eyebrow">03 / FOUNDATIONS</p><div className="heading"><h2>Always learning.<br/><span>Always building.</span></h2><p>My education and development journey.</p></div><div className="education">{formations.map(f=><article key={f.title+f.date}><span>{f.date}</span><div><h3>{f.title}</h3><p>{f.company_name}</p></div><span aria-hidden="true">↗</span></article>)}</div></section>
+ <div className="contact-wrap"><Contact/></div></main><footer className="wrap footer"><a className="brand" href="#" aria-label="Back to top">yt<span>.</span></a><p>© {new Date().getFullYear()} Youssef Titazaim</p><a href="mailto:yousseftitazaim@gmail.com">Let’s connect ↗</a><a href="#main">Back to top ↑</a></footer></div>
 }
-
-export default App;
